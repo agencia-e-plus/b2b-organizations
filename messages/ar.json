@@ -418,5 +418,7 @@
   "store/b2b-organizations.user-widget.status.active": "نشطة",
   "store/b2b-organizations.user-widget.status.inactive": "غير مفعّلة",
   "store/b2b-organizations.user-widget.status.on-hold": "قيد الانتظار",
-  "store/b2b-organizations.warning-topbar-inative-org.message": "Your organization's account is paused, and you cannot complete purchases now. Please contact us for more information."
+  "store/b2b-organizations.warning-topbar-inative-org.message": "Your organization's account is paused, and you cannot complete purchases now. Please contact us for more information.",
+  "store/b2b-organizations.user-widget.carousel.previous": "Previous",
+  "store/b2b-organizations.user-widget.carousel.next": "Next"
 }

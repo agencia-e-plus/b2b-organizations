@@ -381,4 +381,10 @@ export const userWidgetMessages = defineMessages({
   organizationInactiveWarning: {
     id: `${storePrefix}user-widget.organization-inactive-warning`,
   },
+  carouselPrevious: {
+    id: `${storePrefix}user-widget.carousel.previous`,
+  },
+  carouselNext: {
+    id: `${storePrefix}user-widget.carousel.next`,
+  },
 })

@@ -25,10 +25,11 @@ import STOP_IMPERSONATION from '../graphql/impersonateUser.graphql'
 import { B2B_CHECKOUT_SESSION_KEY } from '../utils/constants'
 import '../css/user-widget.css'
 import { sendStopImpersonateMetric } from '../utils/metrics/impersonate'
-import type { ChangeTeamParams } from '../utils/metrics/changeTeam'
-import { sendChangeTeamMetric } from '../utils/metrics/changeTeam'
+// import type { ChangeTeamParams } from '../utils/metrics/changeTeam'
+// import { sendChangeTeamMetric } from '../utils/metrics/changeTeam'
 import { UserWidgetTable } from './UserWidget/UserWidgetTable'
 import { useDebounceValue } from '../hooks/useDebounce'
+import { useIsMobileBreakpoint } from '../hooks/useIsMobileBreakpoint'
 
 const CSS_HANDLES = [
   'userWidgetContainer',
@@ -53,6 +54,8 @@ const CSS_HANDLES = [
   'userWidgetModalInput',
   'userWidgetModalJoinButton',
   'userWidgetModalTotal',
+  'userWidgetMobileCarouselViewport',
+  'userWidgetMobileCarouselNav',
 ] as const
 
 const SESSION_STORAGE_SHOW_MODAL = 'b2b-organizations-showModal'
@@ -81,10 +84,10 @@ const CustomOrganizationOption = (props: any) => {
     const suffix = highlightableText.substring(`${index}${match.length}`)
 
     return (
-      <span className="truncate">
-        <span className="fw7">{prefix}</span>
+      <span className="text-truncate">
+        <span className="">{prefix}</span>
         {match}
-        <span className="fw7">{suffix}</span>
+        <span className="">{suffix}</span>
       </span>
     )
   }
@@ -138,12 +141,19 @@ const UserWidget: VtexFunctionComponent<UserWidgetProps> = ({
   const handles = useCssHandles(CSS_HANDLES)
   const [loadingState, setLoadingState] = useState(false)
   const [errorState, setErrorState] = useState(false)
-  const [errorOrganization, setErrorOrganization] = useState(false)
+  // const [errorOrganization, setErrorOrganization] = useState(false)
+  const [, setErrorOrganization] = useState(false)
   const [showModal, setShowModal] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
   const [radioValue, setRadioValue] = useState('')
   const [checkSession, setCheckSession] = useState(false)
   const searchTermDebounced = useDebounceValue(searchTerm, SEARCH_DELAY)
+  const [mobileSlideIndex, setMobileSlideIndex] = useState(0)
+  const isMobileUserWidgetCarousel = useIsMobileBreakpoint()
+
+  useEffect(() => {
+    setMobileSlideIndex(0)
+  }, [isMobileUserWidgetCarousel])
 
   const [organizationsState, setOrganizationsState] = useState({
     organizationOptions: [],
@@ -251,30 +261,30 @@ const UserWidget: VtexFunctionComponent<UserWidgetProps> = ({
     window.location.reload()
   }
 
-  const handleSetCurrentOrganization = async () => {
-    setLoadingState(true)
-    try {
-      await setCurrentOrganization({
-        variables: {
-          orgId: organizationsState.currentOrganization,
-          costId: organizationsState.currentCostCenter,
-        },
-      })
+  // const handleSetCurrentOrganization = async () => {
+  //   setLoadingState(true)
+  //   try {
+  //     await setCurrentOrganization({
+  //       variables: {
+  //         orgId: organizationsState.currentOrganization,
+  //         costId: organizationsState.currentCostCenter,
+  //       },
+  //     })
 
-      const metricParams: ChangeTeamParams = {
-        sessionResponse,
-        ...organizationsState,
-      }
+  //     const metricParams: ChangeTeamParams = {
+  //       sessionResponse,
+  //       ...organizationsState,
+  //     }
 
-      sendChangeTeamMetric(metricParams)
-    } catch (error) {
-      setErrorOrganization(true)
-    } finally {
-      setLoadingState(false)
-    }
+  //     sendChangeTeamMetric(metricParams)
+  //   } catch (error) {
+  //     setErrorOrganization(true)
+  //   } finally {
+  //     setLoadingState(false)
+  //   }
 
-    window.location.reload()
-  }
+  //   window.location.reload()
+  // }
 
   const organizationAutoCompleteInput = {
     onChange: (text: string) => {
@@ -499,9 +509,94 @@ const UserWidget: VtexFunctionComponent<UserWidgetProps> = ({
         )
       }) ?? []
 
+  const userWidgetInfoSlides = [
+    <div
+      key="organization"
+      className={`${handles.userWidgetItem} organization-name bbb`}
+    >
+      <span className="organization-label">
+        <FormattedMessage id="store/b2b-organizations.user-widget.organization" />
+      </span>
+
+      <div className="organization-content">
+        {((!userWidgetData?.checkImpersonation?.email ||
+          userWidgetData?.getB2BSettings?.uiSettings?.fullImpersonation ===
+            true) &&
+          showDropdown && (
+            <AutocompleteInput
+              input={organizationAutoCompleteInput}
+              options={autoCompleteOrganizationOptions}
+            />
+          )) || (
+          <Fragment>
+            {`${formatMessage(messages.organization)} ${
+              userWidgetData?.getOrganizationByIdStorefront?.name
+            }`}
+            {handleStatusMessage(
+              userWidgetData?.getOrganizationByIdStorefront?.status ?? ''
+            )}
+          </Fragment>
+        )}
+      </div>
+    </div>,
+    <div
+      key="costCenter"
+      className={`${handles.userWidgetItem} cost-center-name ccc`}
+    >
+      <span className="organization-label">
+        <FormattedMessage id="store/b2b-organizations.user-widget.costCenter" />
+      </span>
+
+      <div className="organization-content">
+        {((!userWidgetData?.checkImpersonation?.email ||
+          userWidgetData?.getB2BSettings?.uiSettings?.fullImpersonation ===
+            true) &&
+          showDropdown && (
+            <AutocompleteInput
+              input={costCenterAutoCompleteInput}
+              options={autoCompleteCostCentersOptions}
+            />
+          )) || (
+          <Fragment>
+            {`${formatMessage(messages.costCenter)} ${
+              userWidgetData?.getCostCenterByIdStorefront?.name
+            }`}
+          </Fragment>
+        )}
+      </div>
+    </div>,
+    <div key="role" className={`${handles.userWidgetItem} role-name eee`}>
+      <span className="organization-label">
+        <FormattedMessage id="store/b2b-organizations.user-widget.role" />
+      </span>
+
+      <div className="organization-content">
+        {`${organizationsState.currentRoleName ?? ''}`}
+      </div>
+    </div>,
+    <div
+      key="manage"
+      className={`${handles.userWidgetButton} manage-organization-button`}
+    >
+      <Button
+        variation="secondary"
+        size="small"
+        onClick={() =>
+          navigate({
+            to: `${rootPath ?? ''}/account#/organization`,
+          })
+        }
+      >
+        {formatMessage(messages.manageOrganization)}
+      </Button>
+    </div>,
+  ]
+
+  const lastUserWidgetInfoSlideIndex = userWidgetInfoSlides.length - 1
+
   return (
     <div
-      className={`${handles.userWidgetContainer} w-100 flex flex-column mv3 bg-base--inverted`}
+      className={`${handles.userWidgetContainer}`}
     >
       <Modal
         responsiveFullScreen={true}
@@ -565,12 +660,12 @@ const UserWidget: VtexFunctionComponent<UserWidgetProps> = ({
               </div>
             )}
             {userWidgetData?.getOrganizationByIdStorefront?.name && (
-              <h3 className={`${handles.userWidgetModalH3} flex`}>
+              <h3 className={`${handles.userWidgetModalH3}`}>
                 {userWidgetData.getOrganizationByIdStorefront.name}
               </h3>
             )}
             {userWidgetData?.getCostCenterByIdStorefront?.name && (
-              <h4 className={`${handles.userWidgetModalH4} flex`}>
+              <h4 className={`${handles.userWidgetModalH4}`}>
                 {userWidgetData.getCostCenterByIdStorefront.name}
               </h4>
             )}
@@ -587,9 +682,9 @@ const UserWidget: VtexFunctionComponent<UserWidgetProps> = ({
       {userWidgetData?.getB2BSettings?.uiSettings?.showModal && (
         <Fragment>
           {isOrgOnHoldOrInactive && (
-            <div className={`${handles.userWidgetRow} flex pr4 pl4 pt4`}>
-              <div className="bg-warning--faded pa4 br2 w-100">
-                <p className="f6 fw6 c-warning ma0">
+            <div className={`${handles.userWidgetRow} `}>
+              <div className="">
+                <p className="">
                   {userWidgetData?.getOrganizationByIdStorefront?.status ===
                   'on-hold'
                     ? formatMessage(messages.organizationOnHoldWarning)
@@ -598,29 +693,31 @@ const UserWidget: VtexFunctionComponent<UserWidgetProps> = ({
               </div>
             </div>
           )}
-          <div className={`${handles.userWidgetRow} flex pr4 pl4 items-center`}>
+          <div className={`${handles.userWidgetRow}`}>
             <div
-              className={`${handles.userWidgetItem} pa3 br2 bg-base--inverted hover-bg-base--inverted active-bg-base--inverted c-on-base--inverted hover-c-on-base--inverted active-c-on-base--inverted dib mr3 flex items-center w-100`}
+              className={`${handles.userWidgetItem} company-name aaa`}
             >
-              <div className={`${handles.userWidgetCompanyName} mr4`}>
+              <div className={`${handles.userWidgetCompanyName} `}>
+                <span className="organization-label"><FormattedMessage id="store/b2b-organizations.user-widget.organization" /></span>
                 {`${formatMessage(messages.organization)} ${
                   userWidgetData?.getOrganizationByIdStorefront?.name ?? ''
                 }`}
               </div>
+
               {userWidgetData?.getCostCenterByIdStorefront?.name && (
-                <div className={`${handles.userWidgetCostCenterName} mr4`}>
+                <div className={`${handles.userWidgetCostCenterName}`}>
                   {`${formatMessage(messages.costCenter)} ${
                     userWidgetData?.getCostCenterByIdStorefront?.name
                   }`}
                 </div>
               )}
-              <div className={`${handles.userWidgetRole} mr4`}>
+              <div className={`${handles.userWidgetRole}`}>
                 {`${formatMessage(messages.role)} ${
                   organizationsState.currentRoleName ?? ''
                 }`}
               </div>
               {userWidgetData?.getOrganizationByIdStorefront?.status && (
-                <div className="mr4">
+                <div className="">
                   {handleStatusMessage(
                     userWidgetData.getOrganizationByIdStorefront.status
                   )}
@@ -637,113 +734,73 @@ const UserWidget: VtexFunctionComponent<UserWidgetProps> = ({
           </div>
         </Fragment>
       )}
+
       {!userWidgetData?.getB2BSettings?.uiSettings?.showModal && (
         <Fragment>
           <div
-            className={`${handles.userWidgetRow} flex justify-center items-center`}
+            className={`${handles.userWidgetRow} ${
+              isMobileUserWidgetCarousel
+                ? 'mobile-info-row'
+                : ''
+            } `}
           >
-            <div
-              className={`${handles.userWidgetItem} pa3 br2 bg-base--inverted hover-bg-base--inverted active-bg-base--inverted c-on-base--inverted hover-c-on-base--inverted active-c-on-base--inverted dib mr3`}
-            >
-              {((!userWidgetData?.checkImpersonation?.email ||
-                userWidgetData?.getB2BSettings?.uiSettings
-                  ?.fullImpersonation === true) &&
-                showDropdown && (
-                  <AutocompleteInput
-                    input={organizationAutoCompleteInput}
-                    options={autoCompleteOrganizationOptions}
-                  />
-                )) || (
-                <Fragment>
-                  {`${formatMessage(messages.organization)} ${
-                    userWidgetData?.getOrganizationByIdStorefront?.name
-                  }`}
-                  {handleStatusMessage(
-                    userWidgetData?.getOrganizationByIdStorefront?.status ?? ''
-                  )}
-                </Fragment>
-              )}
-            </div>
-            <div
-              className={`${handles.userWidgetItem} pa3 br2 bg-base--inverted hover-bg-base--inverted active-bg-base--inverted c-on-base--inverted hover-c-on-base--inverted active-c-on-base--inverted dib mr3`}
-            >
-              {((!userWidgetData?.checkImpersonation?.email ||
-                userWidgetData?.getB2BSettings?.uiSettings
-                  ?.fullImpersonation === true) &&
-                showDropdown && (
-                  <AutocompleteInput
-                    input={costCenterAutoCompleteInput}
-                    options={autoCompleteCostCentersOptions}
-                  />
-                )) || (
-                <Fragment>
-                  {`${formatMessage(messages.costCenter)} ${
-                    userWidgetData?.getCostCenterByIdStorefront?.name
-                  }`}
-                </Fragment>
-              )}
-            </div>
-            {(!userWidgetData?.checkImpersonation?.email ||
-              userWidgetData?.getB2BSettings?.uiSettings?.fullImpersonation ===
-                true) &&
-              showDropdown && (
+            {isMobileUserWidgetCarousel ? (
+              <Fragment>
                 <div
-                  className={`${handles.userWidgetItem} pa3 br2 bg-base--inverted hover-bg-base--inverted active-bg-base--inverted c-on-base--inverted hover-c-on-base--inverted active-c-on-base--inverted dib mr3`}
+                  className={`${handles.userWidgetMobileCarouselViewport} mobile-viewport`}
                 >
-                  <Button
-                    variation="primary"
-                    size="small"
-                    disabled={
-                      organizationsState.currentCostCenter ===
-                      userWidgetData?.getCostCenterByIdStorefront?.id
-                    }
-                    isLoading={loadingState}
-                    onClick={() => handleSetCurrentOrganization()}
-                  >
-                    {formatMessage(messages.setCurrentOrganization)}
-                  </Button>
-                  {errorOrganization && (
-                    <div
-                      className={`${handles.userWidgetOrganizationError} error`}
-                    >
-                      <FormattedMessage id="store/b2b-organizations.set-organization-error" />
-                    </div>
-                  )}
+                  {userWidgetInfoSlides[mobileSlideIndex]}
                 </div>
-              )}
-            <div
-              className={`${handles.userWidgetItem} pa3 br2 bg-base--inverted hover-bg-base--inverted active-bg-base--inverted c-on-base--inverted hover-c-on-base--inverted active-c-on-base--inverted dib mr3`}
-            >
-              {`${formatMessage(messages.role)} ${
-                organizationsState.currentRoleName
-              }`}
-            </div>
-            <div className={`${handles.userWidgetButton} pa3`}>
-              <Button
-                variation="secondary"
-                size="small"
-                onClick={() =>
-                  navigate({
-                    to: `${rootPath ?? ''}/account#/organization`,
-                  })
-                }
-              >
-                {formatMessage(messages.manageOrganization)}
-              </Button>
-            </div>
+                <div
+                  className={`${handles.userWidgetMobileCarouselNav} mobile-nav`}
+                >
+                  <div  className="button-previous">
+                    <Button
+                      variation="secondary"
+                      size="small"
+                      disabled={mobileSlideIndex === 0}
+                      onClick={() =>
+                        setMobileSlideIndex((i) => Math.max(0, i - 1))
+                      }
+                    >
+                      {formatMessage(messages.carouselPrevious)}
+                    </Button>
+                  </div>
+                  <div className="button-next">
+                    <Button
+                      variation="secondary"
+                      size="small"
+                      disabled={
+                        mobileSlideIndex >= lastUserWidgetInfoSlideIndex
+                      }
+                      onClick={() =>
+                        setMobileSlideIndex((i) =>
+                          Math.min(lastUserWidgetInfoSlideIndex, i + 1)
+                        )
+                      }
+                    >
+                      {formatMessage(messages.carouselNext)}
+                    </Button>
+                  </div>
+                </div>
+              </Fragment>
+            ) : (
+              userWidgetInfoSlides
+            )}
           </div>
+
           {userWidgetData?.checkImpersonation?.email && (
             <div
-              className={`${handles.userWidgetRow} flex justify-center items-center`}
+              className={`${handles.userWidgetRow}`}
             >
               <div
-                className={`${handles.userWidgetImpersonationItem} pa3 br2 bg-base--inverted hover-bg-base--inverted active-bg-base--inverted c-on-base--inverted hover-c-on-base--inverted active-c-on-base--inverted dib mr3`}
+                className={`${handles.userWidgetImpersonationItem}`}
               >
                 {`${formatMessage(messages.impersonating)} ${
                   userWidgetData?.checkImpersonation.email
                 }`}
               </div>
-              <div className={`${handles.userWidgetImpersonationButton} pa3`}>
+              <div className={`${handles.userWidgetImpersonationButton} `}>
                 <Button
                   variation="danger"
                   size="small"

@@ -13,6 +13,12 @@ interface UseOrgPermissionParams {
   authContext?: 'admin' | 'storefront'
 }
 
+/** Subset of `vtex.session-client` session namespaces we read here (`namespaces` is typed as `unknown` in the client typings). */
+interface SessionNamespacesForOrgPermission {
+  account?: { accountName?: { value?: string } }
+  authentication?: { adminUserEmail?: { value?: string } }
+}
+
 const ADMIN_SESSION_ITEMS = [
   'authentication.adminUserEmail',
   'account.accountName',
@@ -72,12 +78,16 @@ export function useOrgPermission({
     },
   })
 
-  const account =
-    fullSession.data?.session?.namespaces?.account?.accountName?.value
+  const session = fullSession.data?.session
+  const namespaces: SessionNamespacesForOrgPermission | undefined =
+    session && 'namespaces' in session
+      ? (session.namespaces as SessionNamespacesForOrgPermission)
+      : undefined
+
+  const account = namespaces?.account?.accountName?.value
 
   const adminUserEmail =
-    fullSession.data?.session?.namespaces?.authentication?.adminUserEmail
-      ?.value
+    namespaces?.authentication?.adminUserEmail?.value
 
   const shouldFetchGranted =
     !isStorefront && Boolean(adminUserEmail && account)

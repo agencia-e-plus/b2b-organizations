@@ -418,5 +418,7 @@
   "store/b2b-organizations.user-widget.status.active": "Активний",
   "store/b2b-organizations.user-widget.status.inactive": "Неактивний",
   "store/b2b-organizations.user-widget.status.on-hold": "Відкладено",
-  "store/b2b-organizations.warning-topbar-inative-org.message": "Your organization's account is paused, and you cannot complete purchases now."
+  "store/b2b-organizations.warning-topbar-inative-org.message": "Your organization's account is paused, and you cannot complete purchases now.",
+  "store/b2b-organizations.user-widget.carousel.previous": "Previous",
+  "store/b2b-organizations.user-widget.carousel.next": "Next"
 }

@@ -54,3 +54,12 @@
 .userWidgetModalTableRadio {
   display: none;
 }
+
+.b2b-organizations-user-widget-mobile-viewport {
+  min-height: 3.5rem;
+}
+
+.b2b-organizations-user-widget-mobile-nav {
+  flex-shrink: 0;
+  gap: 0.5rem;
+}

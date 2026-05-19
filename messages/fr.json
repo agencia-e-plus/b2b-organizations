@@ -418,5 +418,7 @@
   "store/b2b-organizations.user-widget.status.active": "Actif",
   "store/b2b-organizations.user-widget.status.inactive": "Inactif",
   "store/b2b-organizations.user-widget.status.on-hold": "En attente",
-  "store/b2b-organizations.warning-topbar-inative-org.message": "Le compte de votre organisation est suspendu et vous ne pouvez pas effectuer d'achats maintenant."
+  "store/b2b-organizations.warning-topbar-inative-org.message": "Le compte de votre organisation est suspendu et vous ne pouvez pas effectuer d'achats maintenant.",
+  "store/b2b-organizations.user-widget.carousel.previous": "Previous",
+  "store/b2b-organizations.user-widget.carousel.next": "Next"
 }

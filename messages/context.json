@@ -418,5 +418,7 @@
   "store/b2b-organizations.user-widget.status.active": "store/b2b-organizations.user-widget.status.active",
   "store/b2b-organizations.user-widget.status.inactive": "store/b2b-organizations.user-widget.status.inactive",
   "store/b2b-organizations.user-widget.status.on-hold": "store/b2b-organizations.user-widget.status.on-hold",
+  "store/b2b-organizations.user-widget.carousel.previous": "store/b2b-organizations.user-widget.carousel.previous",
+  "store/b2b-organizations.user-widget.carousel.next": "store/b2b-organizations.user-widget.carousel.next",
   "store/b2b-organizations.warning-topbar-inative-org.message": "store/b2b-organizations.warning-topbar-inative-org.message"
 }
