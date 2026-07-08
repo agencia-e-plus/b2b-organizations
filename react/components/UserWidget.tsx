@@ -2,14 +2,7 @@ import React, { Fragment, useEffect, useState } from 'react'
 import type { FunctionComponent } from 'react'
 import { useQuery, useMutation } from 'react-apollo'
 import { useIntl, FormattedMessage } from 'react-intl'
-import {
-  AutocompleteInput,
-  Button,
-  Input,
-  Modal,
-  Spinner,
-  Tag,
-} from 'vtex.styleguide'
+import { AutocompleteInput, Button, Spinner, Tag } from 'vtex.styleguide'
 import { useCssHandles } from 'vtex.css-handles'
 import { useRuntime } from 'vtex.render-runtime'
 
@@ -20,15 +13,12 @@ import {
 import storageFactory from '../utils/storage'
 import { useSessionResponse } from '../modules/session'
 import USER_WIDGET_QUERY from '../graphql/userWidgetQuery.graphql'
-import SET_CURRENT_ORGANIZATION from '../graphql/setCurrentOrganization.graphql'
 import STOP_IMPERSONATION from '../graphql/impersonateUser.graphql'
 import { B2B_CHECKOUT_SESSION_KEY } from '../utils/constants'
 import '../css/user-widget.css'
 import { sendStopImpersonateMetric } from '../utils/metrics/impersonate'
 // import type { ChangeTeamParams } from '../utils/metrics/changeTeam'
 // import { sendChangeTeamMetric } from '../utils/metrics/changeTeam'
-import { UserWidgetTable } from './UserWidget/UserWidgetTable'
-import { useDebounceValue } from '../hooks/useDebounce'
 import { useIsMobileBreakpoint } from '../hooks/useIsMobileBreakpoint'
 
 const CSS_HANDLES = [
@@ -57,8 +47,6 @@ const CSS_HANDLES = [
   'userWidgetMobileCarouselViewport',
   'userWidgetMobileCarouselNav',
 ] as const
-
-const SESSION_STORAGE_SHOW_MODAL = 'b2b-organizations-showModal'
 
 const localStore = storageFactory(() => localStorage)
 let isAuthenticated =
@@ -127,11 +115,6 @@ interface UserWidgetProps {
   showLoadingIndicator?: boolean
 }
 
-const sortOrganizations = (a: any, b: any) =>
-  a.organizationName < b.organizationName ? -1 : 1
-
-const SEARCH_DELAY = 500
-
 const UserWidget: VtexFunctionComponent<UserWidgetProps> = ({
   showDropdown = true,
   showLoadingIndicator = false,
@@ -142,18 +125,14 @@ const UserWidget: VtexFunctionComponent<UserWidgetProps> = ({
   const [loadingState, setLoadingState] = useState(false)
   const [errorState, setErrorState] = useState(false)
   // const [errorOrganization, setErrorOrganization] = useState(false)
-  const [, setErrorOrganization] = useState(false)
-  const [showModal, setShowModal] = useState(false)
-  const [searchTerm, setSearchTerm] = useState('')
-  const [radioValue, setRadioValue] = useState('')
+  // const [, setErrorOrganization] = useState(false)
   const [checkSession, setCheckSession] = useState(false)
-  const searchTermDebounced = useDebounceValue(searchTerm, SEARCH_DELAY)
-  const [mobileSlideIndex, setMobileSlideIndex] = useState(0)
+  // const [mobileSlideIndex, setMobileSlideIndex] = useState(0)
   const isMobileUserWidgetCarousel = useIsMobileBreakpoint()
 
-  useEffect(() => {
-    setMobileSlideIndex(0)
-  }, [isMobileUserWidgetCarousel])
+  // useEffect(() => {
+  //   setMobileSlideIndex(0)
+  // }, [isMobileUserWidgetCarousel])
 
   const [organizationsState, setOrganizationsState] = useState({
     organizationOptions: [],
@@ -213,7 +192,6 @@ const UserWidget: VtexFunctionComponent<UserWidgetProps> = ({
   ) as any
 
   const [stopImpersonation] = useMutation(STOP_IMPERSONATION)
-  const [setCurrentOrganization] = useMutation(SET_CURRENT_ORGANIZATION)
 
   const handleStopImpersonation = async () => {
     setLoadingState(true)
@@ -239,26 +217,6 @@ const UserWidget: VtexFunctionComponent<UserWidgetProps> = ({
         setErrorState(true)
         setLoadingState(false)
       })
-  }
-
-  const joinOrganization = async () => {
-    const [orgId, costId] = radioValue.split(',')
-
-    setLoadingState(true)
-    try {
-      await setCurrentOrganization({
-        variables: {
-          orgId,
-          costId,
-        },
-      })
-    } catch (error) {
-      setErrorOrganization(true)
-    } finally {
-      setLoadingState(false)
-    }
-
-    window.location.reload()
   }
 
   // const handleSetCurrentOrganization = async () => {
@@ -332,31 +290,6 @@ const UserWidget: VtexFunctionComponent<UserWidgetProps> = ({
   useEffect(() => {
     if (!userWidgetData?.getActiveOrganizationsByEmail) {
       return
-    }
-
-    const uiSettings = userWidgetData?.getB2BSettings?.uiSettings
-    const currentOrgStatus =
-      userWidgetData?.getOrganizationByIdStorefront?.status
-
-    const isCurrentOrgOnHold =
-      currentOrgStatus === 'on-hold' || currentOrgStatus === 'inactive'
-
-    if (uiSettings?.showModal) {
-      const totalCompanies =
-        userWidgetData?.getActiveOrganizationsByEmail?.length
-
-      const storageShowModal = sessionStorage.getItem(
-        SESSION_STORAGE_SHOW_MODAL
-      )
-
-      // Forçar modal se organização atual está on-hold/inactive OU se há múltiplas organizações
-      setShowModal(
-        (totalCompanies > 1 && !storageShowModal) || isCurrentOrgOnHold
-      )
-
-      if (!isCurrentOrgOnHold) {
-        sessionStorage.setItem(SESSION_STORAGE_SHOW_MODAL, 'true')
-      }
     }
 
     const currentOrganization =
@@ -485,30 +418,6 @@ const UserWidget: VtexFunctionComponent<UserWidgetProps> = ({
     return null
   }
 
-  const handleSearchOrganizations = (e: any) => setSearchTerm(e.target.value)
-
-  const hasMultipleOrganizations =
-    (userWidgetData?.getActiveOrganizationsByEmail?.length ?? 0) > 1
-
-  const dataList =
-    userWidgetData?.getActiveOrganizationsByEmail
-      ?.sort(sortOrganizations)
-      ?.filter((organization: any) => {
-        if (!searchTermDebounced) return true
-
-        const organizationName =
-          organization.organizationName?.toLowerCase() ?? ''
-
-        const costCenterName = organization.costCenterName?.toLowerCase() ?? ''
-
-        const searchValue = searchTermDebounced.toLowerCase()
-
-        return (
-          organizationName.includes(searchValue) ||
-          costCenterName.includes(searchValue)
-        )
-      }) ?? []
-
   const userWidgetInfoSlides = [
     <div
       key="organization"
@@ -592,234 +501,90 @@ const UserWidget: VtexFunctionComponent<UserWidgetProps> = ({
     </div>,
   ]
 
-  const lastUserWidgetInfoSlideIndex = userWidgetInfoSlides.length - 1
+  // const lastUserWidgetInfoSlideIndex = userWidgetInfoSlides.length - 1
 
   return (
     <div
       className={`${handles.userWidgetContainer}`}
     >
-      <Modal
-        responsiveFullScreen={true}
-        centered
-        isOpen={showModal}
-        onClose={() => setShowModal(false)}
+      <div
+        className={`${handles.userWidgetRow} ${
+          isMobileUserWidgetCarousel
+            ? 'mobile-info-row'
+            : ''
+        } `}
       >
-        <div className={`${handles.userWidgetModalRow} flex`}>
-          <div className={`${handles.col}`}>
-            <div>
-              <h1 className={`${handles.userWidgetModalH1} flex`}>
-                {formatMessage(messages.selectCompany)}
-              </h1>
-              <div className={`${handles.userWidgetModalInput} flex`}>
-                <Input
-                  onChange={handleSearchOrganizations}
-                  value={searchTerm}
-                  placeholder={`${formatMessage(messages.search)}...`}
-                />
-                <div className="ml4">
-                  <Button variation="primary">
-                    {formatMessage(messages.search)}
-                  </Button>
-                </div>
-              </div>
-              <div className={`${handles.userWidgetModalTotal} pt4 mb4`}>
-                {dataList.length} {formatMessage(messages.organizationsFound)}
-              </div>
-              {showModal && (
-                <UserWidgetTable
-                  list={dataList}
-                  radioValue={radioValue}
-                  setRadioValue={setRadioValue}
-                />
-              )}
+        {userWidgetInfoSlides}
+        {/* {isMobileUserWidgetCarousel ? (
+          <Fragment>
+            <div
+              className={`${handles.userWidgetMobileCarouselViewport} mobile-viewport`}
+            >
+              {userWidgetInfoSlides[mobileSlideIndex]}
             </div>
-            <div className={handles.userWidgetModalJoinButton}>
-              <Button
-                variation="primary"
-                disabled={!radioValue || !radioValue.trim().length}
-                onClick={() => joinOrganization()}
-                isLoading={loadingState}
-              >
-                {formatMessage(messages.join)}
-              </Button>
+            <div
+              className={`${handles.userWidgetMobileCarouselNav} mobile-nav`}
+            >
+              <div className="button-previous">
+                <Button
+                  variation="secondary"
+                  size="small"
+                  disabled={mobileSlideIndex === 0}
+                  onClick={() =>
+                    setMobileSlideIndex((i) => Math.max(0, i - 1))
+                  }
+                >
+                  {formatMessage(messages.carouselPrevious)}
+                </Button>
+              </div>
+              <div className="button-next">
+                <Button
+                  variation="secondary"
+                  size="small"
+                  disabled={
+                    mobileSlideIndex >= lastUserWidgetInfoSlideIndex
+                  }
+                  onClick={() =>
+                    setMobileSlideIndex((i) =>
+                      Math.min(lastUserWidgetInfoSlideIndex, i + 1)
+                    )
+                  }
+                >
+                  {formatMessage(messages.carouselNext)}
+                </Button>
+              </div>
             </div>
+          </Fragment>
+        ) : (
+          userWidgetInfoSlides
+        )} */}
+      </div>
+
+      {userWidgetData?.checkImpersonation?.email && (
+        <div className={`${handles.userWidgetRow}`}>
+          <div className={`${handles.userWidgetImpersonationItem}`}>
+            {`${formatMessage(messages.impersonating)} ${
+              userWidgetData?.checkImpersonation.email
+            }`}
           </div>
-          <div className={`${handles.col}`}>
-            <h2 className={`${handles.userWidgetModalH2} flex`}>
-              {formatMessage(messages.currentOrganization)}
-            </h2>
-            {userWidgetData?.getOrganizationByIdStorefront?.status !==
-              'active' && (
-              <div className="bg-warning--faded pa4 br2 mb4">
-                <p className="f5 fw6 c-warning">
-                  {userWidgetData?.getOrganizationByIdStorefront?.status ===
-                  'on-hold'
-                    ? formatMessage(messages.organizationOnHoldWarning)
-                    : formatMessage(messages.organizationInactiveWarning)}
-                </p>
-              </div>
-            )}
-            {userWidgetData?.getOrganizationByIdStorefront?.name && (
-              <h3 className={`${handles.userWidgetModalH3}`}>
-                {userWidgetData.getOrganizationByIdStorefront.name}
-              </h3>
-            )}
-            {userWidgetData?.getCostCenterByIdStorefront?.name && (
-              <h4 className={`${handles.userWidgetModalH4}`}>
-                {userWidgetData.getCostCenterByIdStorefront.name}
-              </h4>
-            )}
-            {userWidgetData?.getOrganizationByIdStorefront?.status && (
-              <div className="mt3">
-                {handleStatusMessage(
-                  userWidgetData.getOrganizationByIdStorefront.status
-                )}
+          <div className={`${handles.userWidgetImpersonationButton} `}>
+            <Button
+              variation="danger"
+              size="small"
+              onClick={() => handleStopImpersonation()}
+              isLoading={loadingState}
+            >
+              {formatMessage(messages.stopImpersonation)}
+            </Button>
+            {errorState && (
+              <div
+                className={`${handles.userWidgetImpersonationError} error`}
+              >
+                <FormattedMessage id="store/b2b-organizations.stop-impersonation-error" />
               </div>
             )}
           </div>
         </div>
-      </Modal>
-      {userWidgetData?.getB2BSettings?.uiSettings?.showModal && (
-        <Fragment>
-          {isOrgOnHoldOrInactive && (
-            <div className={`${handles.userWidgetRow} `}>
-              <div className="">
-                <p className="">
-                  {userWidgetData?.getOrganizationByIdStorefront?.status ===
-                  'on-hold'
-                    ? formatMessage(messages.organizationOnHoldWarning)
-                    : formatMessage(messages.organizationInactiveWarning)}
-                </p>
-              </div>
-            </div>
-          )}
-          <div className={`${handles.userWidgetRow}`}>
-            <div
-              className={`${handles.userWidgetItem} company-name aaa`}
-            >
-              <div className={`${handles.userWidgetCompanyName} `}>
-                <span className="organization-label"><FormattedMessage id="store/b2b-organizations.user-widget.organization" /></span>
-                {`${formatMessage(messages.organization)} ${
-                  userWidgetData?.getOrganizationByIdStorefront?.name ?? ''
-                }`}
-              </div>
-
-              {userWidgetData?.getCostCenterByIdStorefront?.name && (
-                <div className={`${handles.userWidgetCostCenterName}`}>
-                  {`${formatMessage(messages.costCenter)} ${
-                    userWidgetData?.getCostCenterByIdStorefront?.name
-                  }`}
-                </div>
-              )}
-              <div className={`${handles.userWidgetRole}`}>
-                {`${formatMessage(messages.role)} ${
-                  organizationsState.currentRoleName ?? ''
-                }`}
-              </div>
-              {userWidgetData?.getOrganizationByIdStorefront?.status && (
-                <div className="">
-                  {handleStatusMessage(
-                    userWidgetData.getOrganizationByIdStorefront.status
-                  )}
-                </div>
-              )}
-              <div className="ml-auto">
-                {(hasMultipleOrganizations || isOrgOnHoldOrInactive) && (
-                  <Button variant="primary" onClick={() => setShowModal(true)}>
-                    {formatMessage(messages.changeOrganization)}
-                  </Button>
-                )}
-              </div>
-            </div>
-          </div>
-        </Fragment>
-      )}
-
-      {!userWidgetData?.getB2BSettings?.uiSettings?.showModal && (
-        <Fragment>
-          <div
-            className={`${handles.userWidgetRow} ${
-              isMobileUserWidgetCarousel
-                ? 'mobile-info-row'
-                : ''
-            } `}
-          >
-            {isMobileUserWidgetCarousel ? (
-              <Fragment>
-                <div
-                  className={`${handles.userWidgetMobileCarouselViewport} mobile-viewport`}
-                >
-                  {userWidgetInfoSlides[mobileSlideIndex]}
-                </div>
-                <div
-                  className={`${handles.userWidgetMobileCarouselNav} mobile-nav`}
-                >
-                  <div  className="button-previous">
-                    <Button
-                      variation="secondary"
-                      size="small"
-                      disabled={mobileSlideIndex === 0}
-                      onClick={() =>
-                        setMobileSlideIndex((i) => Math.max(0, i - 1))
-                      }
-                    >
-                      {formatMessage(messages.carouselPrevious)}
-                    </Button>
-                  </div>
-                  <div className="button-next">
-                    <Button
-                      variation="secondary"
-                      size="small"
-                      disabled={
-                        mobileSlideIndex >= lastUserWidgetInfoSlideIndex
-                      }
-                      onClick={() =>
-                        setMobileSlideIndex((i) =>
-                          Math.min(lastUserWidgetInfoSlideIndex, i + 1)
-                        )
-                      }
-                    >
-                      {formatMessage(messages.carouselNext)}
-                    </Button>
-                  </div>
-                </div>
-              </Fragment>
-            ) : (
-              userWidgetInfoSlides
-            )}
-          </div>
-
-          {userWidgetData?.checkImpersonation?.email && (
-            <div
-              className={`${handles.userWidgetRow}`}
-            >
-              <div
-                className={`${handles.userWidgetImpersonationItem}`}
-              >
-                {`${formatMessage(messages.impersonating)} ${
-                  userWidgetData?.checkImpersonation.email
-                }`}
-              </div>
-              <div className={`${handles.userWidgetImpersonationButton} `}>
-                <Button
-                  variation="danger"
-                  size="small"
-                  onClick={() => handleStopImpersonation()}
-                  isLoading={loadingState}
-                >
-                  {formatMessage(messages.stopImpersonation)}
-                </Button>
-                {errorState && (
-                  <div
-                    className={`${handles.userWidgetImpersonationError} error`}
-                  >
-                    <FormattedMessage id="store/b2b-organizations.stop-impersonation-error" />
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-        </Fragment>
       )}
     </div>
   )

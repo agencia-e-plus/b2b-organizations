@@ -14,9 +14,6 @@
           "default": false
         }
       }
-    },
-    "StorefrontWarningTopbarInactiveOrganizationProps": {
-      "title": "warningTopbarInactiveOrganization"
     }
   }
 }

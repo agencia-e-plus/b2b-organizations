@@ -1,8 +1,8 @@
 {
-  "name": "b2b-organizations",
-  "vendor": "hectoralbertazzishowroom",
+  "name": "b2b-organizations-custom",
+  "vendor": "b2bgruposoares",
   "version": "4.0.0",
-  "title": "B2B Organizations",
+  "title": "B2B Organizations custom",
   "description": "App to create and manage B2B Organizations and Cost Centers",
   "mustUpdateAt": "2022-08-28",
   "scripts": {
@@ -29,8 +29,7 @@
     "admin": "0.x",
     "messages": "1.x",
     "docs": "0.x",
-    "store": "0.x",
-    "vtex.storefront-permissions": "3.x"
+    "store": "0.x"
   },
   "policies": [
     {
