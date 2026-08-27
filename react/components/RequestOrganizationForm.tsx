@@ -67,6 +67,9 @@ const CSS_HANDLES = [
   'newOrganizationAddressForm',
   'newOrganizationButtonsContainer',
   'newOrganizationButtonSubmit',
+  'newOrganizationSuccess',
+  'newOrganizationSuccessMessage',
+  'newOrganizationSuccessButton',
 ] as const
 
 const CreateNewOrganizationRequest = (props: any) => {
@@ -78,6 +81,31 @@ const CreateNewOrganizationRequest = (props: any) => {
         </Button>
       </div>
     </Fragment>
+  )
+}
+
+const OrganizationRequestSuccess = ({
+  onBack,
+  handles,
+}: {
+  onBack: () => void
+  handles: Record<string, string>
+}) => {
+  return (
+    <PageBlock>
+      <div
+        className={`${handles.newOrganizationSuccess} flex flex-column items-center tc pv8`}
+      >
+        <p className={`${handles.newOrganizationSuccessMessage} f3 mt0 mb6`}>
+          <FormattedMessage id="store/b2b-organizations.request-new-organization.submit.toast-success" />
+        </p>
+        <div className={handles.newOrganizationSuccessButton}>
+          <Button variation="primary" onClick={onBack}>
+            <FormattedMessage id="store/b2b-organizations.back" />
+          </Button>
+        </div>
+      </div>
+    </PageBlock>
   )
 }
 
@@ -116,10 +144,11 @@ const RequestOrganizationForm: FC = () => {
     businessDocument: '',
     stateRegistration: '',
     isSubmitting: false,
-    submitted: true,
+    submitted: Boolean(requestId),
   }
 
   const [formState, setFormState] = useState(formStateModel)
+  const [showSuccessMessage, setShowSuccessMessage] = useState(false)
 
   const [hasProfile, setHasProfile] = useState(false)
 
@@ -169,6 +198,8 @@ const RequestOrganizationForm: FC = () => {
 
   const handleNewOrganizationRequest = () => {
     localStore.removeItem('b2b-organizations_orgRequestId')
+    requestId = ''
+    setShowSuccessMessage(false)
     setFormState({
       ...formStateModel,
       submitted: false,
@@ -234,7 +265,6 @@ const RequestOrganizationForm: FC = () => {
     setFormState({
       ...formState,
       isSubmitting: true,
-      submitted: true,
     })
 
     const organizationRequest = {
@@ -289,6 +319,7 @@ const RequestOrganizationForm: FC = () => {
           requestId = response.data.createOrganizationRequest.id
           localStore.setItem('b2b-organizations_orgRequestId', requestId)
           toastMessage(messages.toastSuccess)
+          setShowSuccessMessage(true)
           refetch({ id: requestId }).then(res => {
             if (
               res.data?.getOrganizationRequestById.status !== 'pending' &&
@@ -318,8 +349,12 @@ const RequestOrganizationForm: FC = () => {
 
   if (!data) return null
 
-  const renderIfSubmitted =
-    formState.submitted &&
+  const renderIfSubmitted = showSuccessMessage ? (
+    <OrganizationRequestSuccess
+      onBack={handleNewOrganizationRequest}
+      handles={handles}
+    />
+  ) : formState.submitted &&
     existingRequestData?.getOrganizationRequestById?.status ? (
       <PageBlock>
         {existingRequestData.getOrganizationRequestById.status ===

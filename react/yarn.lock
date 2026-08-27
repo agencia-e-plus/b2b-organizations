@@ -3578,6 +3578,10 @@ has@^1.0.3:
   dependencies:
     function-bind "^1.1.1"
 
+"hectoralbertazzishowroom.b2b-organizations@https://saymon--hectoralbertazzishowroom.myvtex.com/_v/private/typings/linked/v1/hectoralbertazzishowroom.b2b-organizations@4.0.0+build1787857707/public/@types/hectoralbertazzishowroom.b2b-organizations":
+  version "4.0.0"
+  resolved "https://saymon--hectoralbertazzishowroom.myvtex.com/_v/private/typings/linked/v1/hectoralbertazzishowroom.b2b-organizations@4.0.0+build1787857707/public/@types/hectoralbertazzishowroom.b2b-organizations#d0d4561b8dec25cee0b2dd58e14da4e6c7d91667"
+
 history@^4.9.0:
   version "4.10.1"
   resolved "https://registry.yarnpkg.com/history/-/history-4.10.1.tgz#33371a65e3a83b267434e2b3f3b1b4c58aad4cf3"
@@ -6066,17 +6070,17 @@ verror@1.10.0:
     core-util-is "1.0.2"
     extsprintf "^1.2.0"
 
-"vtex.address-form@http://vtex.vtexassets.com/_v/public/typings/v1/vtex.address-form@4.28.0/public/@types/vtex.address-form":
-  version "4.28.0"
-  resolved "http://vtex.vtexassets.com/_v/public/typings/v1/vtex.address-form@4.28.0/public/@types/vtex.address-form#fb65939bb76335f0d56646b515cd635bef173388"
+"vtex.address-form@http://vtex.vtexassets.com/_v/public/typings/v1/vtex.address-form@4.29.3/public/@types/vtex.address-form":
+  version "4.29.3"
+  resolved "http://vtex.vtexassets.com/_v/public/typings/v1/vtex.address-form@4.29.3/public/@types/vtex.address-form#b304e1bbdfe0967c07bbeda7cf78abb787ebfbb9"
 
 "vtex.admin-graphql@http://vtex.vtexassets.com/_v/public/typings/v1/vtex.admin-graphql@2.45.2/public/@types/vtex.admin-graphql":
   version "2.45.2"
   resolved "http://vtex.vtexassets.com/_v/public/typings/v1/vtex.admin-graphql@2.45.2/public/@types/vtex.admin-graphql#223b7d6a03fae987b922bf737dafc457117f2995"
 
-"vtex.b2b-organizations-graphql@http://vtex.vtexassets.com/_v/public/typings/v1/vtex.b2b-organizations-graphql@2.4.2/public/@types/vtex.b2b-organizations-graphql":
-  version "2.4.2"
-  resolved "http://vtex.vtexassets.com/_v/public/typings/v1/vtex.b2b-organizations-graphql@2.4.2/public/@types/vtex.b2b-organizations-graphql#c5031e940b0858db97a4b1e64b4d983f647e0540"
+"vtex.b2b-organizations-graphql@http://vtex.vtexassets.com/_v/public/typings/v1/vtex.b2b-organizations-graphql@2.6.3/public/@types/vtex.b2b-organizations-graphql":
+  version "2.6.3"
+  resolved "http://vtex.vtexassets.com/_v/public/typings/v1/vtex.b2b-organizations-graphql@2.6.3/public/@types/vtex.b2b-organizations-graphql#1c0165115a06af8f26397651d264b061a343dae5"
 
 "vtex.catalog-graphql@http://vtex.vtexassets.com/_v/public/typings/v1/vtex.catalog-graphql@1.106.1/public/@types/vtex.catalog-graphql":
   version "1.106.1"
@@ -6110,17 +6114,17 @@ verror@1.10.0:
   version "1.0.4"
   resolved "http://vtex.vtexassets.com/_v/public/typings/v1/vtex.session-client@1.0.4/public/@types/vtex.session-client#392bd188b7c02b6903925cc7697cac1977522bd7"
 
-"vtex.store-graphql@http://vtex.vtexassets.com/_v/public/typings/v1/vtex.store-graphql@2.177.1/public/@types/vtex.store-graphql":
-  version "2.177.1"
-  resolved "http://vtex.vtexassets.com/_v/public/typings/v1/vtex.store-graphql@2.177.1/public/@types/vtex.store-graphql#bb0f0906654bcafb879421d1ed41b7be4f15e3dc"
+"vtex.store-graphql@http://vtex.vtexassets.com/_v/public/typings/v1/vtex.store-graphql@2.177.3/public/@types/vtex.store-graphql":
+  version "2.177.3"
+  resolved "http://vtex.vtexassets.com/_v/public/typings/v1/vtex.store-graphql@2.177.3/public/@types/vtex.store-graphql#a58ab472ad165869bbcbccf9cc6427bfcad28b65"
 
-"vtex.store@http://vtex.vtexassets.com/_v/public/typings/v1/vtex.store@2.147.0/public/@types/vtex.store":
-  version "2.147.0"
-  resolved "http://vtex.vtexassets.com/_v/public/typings/v1/vtex.store@2.147.0/public/@types/vtex.store#3653311cb5994e13bdc96374d2ddcaf4e505e8e9"
+"vtex.store@http://vtex.vtexassets.com/_v/public/typings/v1/vtex.store@2.147.2/public/@types/vtex.store":
+  version "2.147.2"
+  resolved "http://vtex.vtexassets.com/_v/public/typings/v1/vtex.store@2.147.2/public/@types/vtex.store#41d0ec27d030decd409d13839fa63d92f6ae9016"
 
-"vtex.storefront-permissions@http://vtex.vtexassets.com/_v/public/typings/v1/vtex.storefront-permissions@3.3.1/public/@types/vtex.storefront-permissions":
-  version "3.3.1"
-  resolved "http://vtex.vtexassets.com/_v/public/typings/v1/vtex.storefront-permissions@3.3.1/public/@types/vtex.storefront-permissions#525602e1049dc68b27216ab93e333ff6b236c73d"
+"vtex.storefront-permissions@http://vtex.vtexassets.com/_v/public/typings/v1/vtex.storefront-permissions@3.6.1/public/@types/vtex.storefront-permissions":
+  version "3.6.1"
+  resolved "http://vtex.vtexassets.com/_v/public/typings/v1/vtex.storefront-permissions@3.6.1/public/@types/vtex.storefront-permissions#9bb60f67e9b1e2069994bba271fa5171edbd8e2f"
 
 "vtex.styleguide@http://vtex.vtexassets.com/_v/public/typings/v1/vtex.styleguide@9.146.16/public/@types/vtex.styleguide":
   version "9.146.16"
